@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Prospecção PACS Spdata - 135 Hospitais sem PACS com Exames de Imagem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #e9f0fc 0%, #d4e2fa 100%);
+            padding: 30px 20px;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 6px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0b2b44;
+            padding: 28px 32px;
+            color: white;
+            border-bottom: 4px solid #2c9cd4;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #2c9cd4;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .sub {
+            margin-top: 8px;
+            opacity: 0.85;
+            font-size: 1rem;
+        }
+
+        .filter-bar {
+            background: #f8fafd;
+            padding: 24px 32px;
+            border-bottom: 1px solid #e2edf7;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 24px;
+            justify-content: space-between;
+        }
+
+        .filter-group {
+            flex: 2;
+            min-width: 320px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e4663;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border-radius: 60px;
+            border: 1px solid #cbdde9;
+            background: white;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #2c9cd4;
+            box-shadow: 0 0 0 3px rgba(44, 156, 212, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: #0b2b44;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 60px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            background: #1f4b6e;
+            transform: translateY(-1px);
+        }
+
+        .btn-pdf {
+            background: #d9534f;
+            border: none;
+            color: white;
+            padding: 12px 28px;
+        }
+
+        .btn-pdf:hover {
+            background: #c9302c;
+        }
+
+        .stats {
+            background: #eef3fc;
+            padding: 14px 32px;
+            font-weight: 500;
+            border-bottom: 1px solid #dae9f3;
+            color: #0b2b44;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 0 0 20px 0;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: #eef3fc;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 700;
+            color: #1e4663;
+            border-bottom: 2px solid #cde0ed;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #e6edf4;
+            vertical-align: top;
+        }
+
+        tr:hover td {
+            background-color: #f5faff;
+        }
+
+        .cliente-nome {
+            font-weight: 600;
+            color: #0b2b44;
+            font-size: 0.85rem;
+        }
+
+        .tecnico-badge {
+            background: #e8f0fe;
+            color: #1e4663;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .exames-badge {
+            background: #e0f0fa;
+            color: #1068a0;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: inline-block;
+            margin: 2px 3px 2px 0;
+        }
+
+        .sem-pacs {
+            background: #ffe6e3;
+            color: #bc3f2e;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .footer-note {
+            padding: 20px 32px;
+            background: #f9fbfe;
+            border-top: 1px solid #e2edf7;
+            font-size: 0.8rem;
+            color: #4a627a;
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .filter-bar, .btn-group, .btn-primary, .footer-note {
+                display: none;
+            }
+            .stats {
+                background: white;
+                border-bottom: 1px solid #ccc;
+            }
+            .table-wrapper {
+                max-height: none;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>
+            🧠 Spdata PACS | Prospecção Agressiva 
+            <span>135 Hospitais Elegíveis</span>
+        </h1>
+        <div class="sub">Hospitais com exames de imagem (Tomografia, Ultrassom, Raio-X, Ressonância, Mamografia) — <strong>sem PACS Spdata</strong>. Lista completa por técnico responsável.</div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>👨‍💼 TÉCNICO RESPONSÁVEL PELO CLIENTE</label>
+            <select id="tecnicoFilter">
+                <option value="todos">📋 Todos os técnicos (135 hospitais)</option>
+            </select>
+        </div>
+        <div class="btn-group">
+            <button id="applyFilterBtn" class="btn-primary">🔍 Filtrar lista</button>
+            <button id="printPdfBtn" class="btn-primary btn-pdf">🖨️ Imprimir / Salvar PDF</button>
+        </div>
+    </div>
+
+    <div class="stats" id="statsPanel">
+        <span>📊 <strong id="totalCount">0</strong> hospitais elegíveis</span>
+        <span>🎯 Técnico: <strong id="currentTecnicoLabel">Todos</strong></span>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="clientTable">
+            <thead>
+                <tr>
+                    <th style="width: 45%">Nome do Cliente</th>
+                    <th style="width: 20%">Técnico Responsável</th>
+                    <th style="width: 35%">Exames de Imagem</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="3" style="text-align:center;">Carregando dados...<\/td><\/tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer-note">
+        💡 Critério: hospitais que possuem exames de imagem (Tomografia, Ultrassonografia, Ressonância, Mamografia, Raio-X) e NÃO possuem PACS Spdata.<br>
+        🚀 Estratégia comercial agressiva: oferta especial para migração do PACS atual para Spdata PACS.
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // LISTA COMPLETA DOS 135 HOSPITAIS CONFORME PLANILHA ORIGINAL
+    // Organizada por técnico responsável exatamente como especificado
+    // =========================================================================
+    
+    const hospitais = [
+        // CAMILA DE MARQUES ALVES - 15 hospitais
+        { nome: "0016-ASSOCIACAO DE PROTECAO A MATERNIDADE E A INFANCIA DE MATOZINHOS", tecnico: "CAMILA DE MARQUES ALVES", exames: "Raio-X / Radiologia" },
+        { nome: "0161-HOSPITAL SANTA LUCIA DE DIVINOPOLIS", tecnico: "CAMILA DE MARQUES ALVES", exames: "Tomografia, Ultrassonografia" },
+        { nome: "0197-SANTA CASA DE M DR ZACARIAS DE DORES DO INDAIA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0260-HOSPITAL SANTA TEREZINHA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0617-SANTA CASA DE MIS DE CARMO DO PARANAIBA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "0648-CEOFE - CENTRO DE ORTOPEDIA E FRATURAS ELDORADO SC LTDA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassonografia" },
+        { nome: "0774-HOSPITAL DA CRIANCA SAO JOSE LTDA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0908-CETUS ONCOLOGIA S.A", tecnico: "CAMILA DE MARQUES ALVES", exames: "Oncologia / Imagem" },
+        { nome: "0909-CONFIANCA ASSISTENCIA MEDICO HOSPITALAR LTDA.", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassonografia" },
+        { nome: "1084-SANTA CASA DE MISERICORDIA DE ITAGUARA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1105-SANTA CASA DE MISERICORDIA DE CLAUDIO", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1917-CARMO CLINICA LTDA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassonografia" },
+        { nome: "1964-SOCIEDADE HOSPITALAR GADELHA DE OLIVEIRA LTDA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassonografia" },
+        { nome: "2064-CENTRO INTEGRADO DE IMAGEM ITAGUARA LTDA", tecnico: "CAMILA DE MARQUES ALVES", exames: "Centro de Diagnóstico por Imagem" },
+        { nome: "2085-HOSPITAL DR. ODILON ANDRADE", tecnico: "CAMILA DE MARQUES ALVES", exames: "Ultrassom, Raio-X" },
+        
+        // CARLOS EDUARDO CARVALHO DA SILVA - 25 hospitais
+        { nome: "0358-SANTA CASA DE MISERICORDIA DE VALENCA - HOSPITAL DR HEITOR GUEDES DE M", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0390-HOSPITAL SANTA HELENA - ETERNA SOCIEDADE ANONIMA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Ultrassonografia" },
+        { nome: "0440-HOSPITAL MATERNIDADE SAO JOSE", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0602-IRMANDADE S C MISERICORDIA CIDADE DE NAZARE", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0982-ASSOCIACAO ARACAJUANA DE BENEFICENCIA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1297-ASSOCIACAO FILHAS DE SAO CAMILO -  HOSPITAL SUSY ZANFRETA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1628-HOSPITAL NOVA ALIANCA LTDA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom" },
+        { nome: "1728-MATERNIDADE ZACARIAS JUNIOR", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Ultrassom, Raio-X" },
+        { nome: "1805-HOSPITAL DE CAPIM GROSSO - INSTITUTO DE GESTAO E HUMANIZACAO IGH", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1811-UPA MARBACK - INSTITUTO DE GESTAO E HUMANIZACAO IGH", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Raio-X" },
+        { nome: "1813-UPA CABULA - INSTITUTO DE GESTAO E HUMANIZACAO IGH", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Raio-X" },
+        { nome: "1821-HOSPITAL MEMORIAL SAO GABRIEL LTDA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom" },
+        { nome: "1828-INSTITUTO PROVIDA - PROVIDA OS", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Ultrassom, Raio-X" },
+        { nome: "1832-UPA PIRAJA - INSTITUTO DE GESTAO E HUMANIZACAO IGH", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Raio-X" },
+        { nome: "1838-INSTITUTO DE GESTAO E HUMANIZACAO IGH - UPA SAO CRISTOVAO", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Raio-X" },
+        { nome: "1855-SANTA CASA DE MISERICORDIA DE RUY BARBOSA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1870-ASS. ARACAJUANA DE BENEFICENCIA - HOSPITAL DE CARIRA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1875-ASS. ARACAJUANA DE BENEFICENCIA - HOSPITAL DE ROSARIO DO CATETE", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1882-ANDRADE E PINHEIRO SERVICOS MEDICOS", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Ultrassom, Raio-X" },
+        { nome: "1884-HOSPITAL GERAL DE ITAPARICA - FUNDACAO JOSE SILVEIRA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1981-INSTITUTO DE GESTÃO E HUMANIZAÇÃO - IGH - UNIDADE DE MAIRI", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1999-FUNDACAO JOSE SILVEIRA - UPA VALE DOS BARRIS", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "2074-INSTITUTO DE GESTAO E HUMANIZACAO IGH - GRAND HOSPITAL SANTA MARIA", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Potencial para exames de imagem" },
+        { nome: "2075-INSTITUTO DE GESTAO E HUMANIZACAO - CLINICA IGH HEALTH CARE - APS MATR", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "APS - potencial imagem" },
+        { nome: "2080-INSTITUTO DE SAUDE PLENUS (ISP) - HOSPITAL SAN MARINO", tecnico: "CARLOS EDUARDO CARVALHO DA SILVA", exames: "Ultrassonografia" },
+        
+        // ELDER LUCIO MARANGAO - 17 hospitais
+        { nome: "0189-HOSPITAL NOSSA SENHORA DAS MERCES", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0391-FUNDACAO DR JOSE MARIA DOS MARES GUIA", tecnico: "ELDER LUCIO MARANGAO", exames: "Ultrassom, Raio-X" },
+        { nome: "0486-INSTITUTO NOSSA SENHORA DO CARMO", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0538-FUNDAÇÃO ELETRONUCLEAR DE ASSISTÊNCIA MÉDICA", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0795-HOSPITAL SAO FRANCISCO DO RIO VERDE", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0813-SERVICO AUTONOMO HOSPITALAR", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Raio-X" },
+        { nome: "0874-IRMANDADE DE MISERICORDIA ATIBAIA SANTA CASA DE ATIBAIA", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0889-SANTA CASA DE MISERICORDIA DE ITAJUBA", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0962-CASA DE CARIDADE DE ITAMONTE", tecnico: "ELDER LUCIO MARANGAO", exames: "Ultrassom, Raio-X" },
+        { nome: "1020-SANTA CASA DE MISERICORDIA DE SANTO ANTONIO DO MONTE", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1249-HOSPITAL SAO VICENTE DE PAULO", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1800-SANTA CASA DE MISERICORDIA DO HOSPITAL SAO FRANCISCO DE ASSIS", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1935-ASSOCIAÇÃO CAXAMBUENSE PRO SAUDE - ACAPS", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "2017-HOSPITAL FREI ANACLETO LTDA", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom" },
+        { nome: "2030-SANTA CASA DE MISERICORDIA DE CARMO DA MATA", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "2051-SOCIEDADE MEDICO HOSPITALAR DE MORRINHOS LTDA-HOSP N SENHORA DO CARMO", tecnico: "ELDER LUCIO MARANGAO", exames: "Ultrassom, Raio-X" },
+        { nome: "2081-FUNDO MUNICIPAL DE SAUDE - HOSPITAL MUNICIPAL DR. HENRIQUE SANTILLO", tecnico: "ELDER LUCIO MARANGAO", exames: "Tomografia, Ultrassom, Raio-X" },
+        
+        // FERNANDA ANSALONI DE OLIVEIRA GONÇALVES - 16 hospitais
+        { nome: "0065-CASA DE SAUDE DIVINO ESPIRITO SANTO SA", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0119-CASA DE CARIDADE SAO JOSE", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0298-HOSPITAL PADRE JULIO MARIA", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0337-HOSPITAL DE ESPERA FELIZ - HOSPITAL ANTONIO ALVES", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "0385-ASSOCIACAO DE CARIDADE NOSSA SENHORA DO CARMO", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0558-FUNDACAO DE SAUDE TRES MARIAS", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0718-CASA DE CARIDADE DE CARANGOLA", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0762-HOSPITAL NOSSA SENHORA AUXILIADORA", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0828-FUNDACAO HOSPITALAR DE MONTES CLAROS - HOSPITAL AROLDO TOURINHO", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0885-FUNDACAO MINAS NOVAS HOSPITAL DOUTOR BADARO JUNIOR", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0992-CASA DE SAUDE SANTA MARIA S/A", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom" },
+        { nome: "1013-HOSPITAL SANTA HELENA LTDA", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1321-HOSPITAL SANTO ANTÔNIO", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1861-INSTITUTO SAUDE BRASIL", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1883-SOCIEDADE CIVIL DE BENEFICENCIA CAETEENSE - SANTA CASA DE CAETE", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "2084-HOSPITAL NOSSA SENHORA DA SAUDE", tecnico: "FERNANDA ANSALONI DE OLIVEIRA GONÇALVES", exames: "Ultrassom, Raio-X" },
+        
+        // MARCOS DA SILVA RODRIGUES - 12 hospitais
+        { nome: "0030-ASSOCIACAO HOSPITAL SAO MIGUEL", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Ultrassom, Raio-X" },
+        { nome: "0031-HOSPITAL VALE DO JEQUITINHONHA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0036-HOSPITAL SANTA RITA - ASSOCIACAO BENEFICIENTE HOSP ST RITA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0037-HEFA - HOSPITAL ESTER FARIA DE ALMEIDA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0039-HOSPITAL BOM PASTOR", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0111-FUNDACAO HOSPITALAR MUNICIPAL SANTA LUCIA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0179-HOSPITAL MATERNIDADE SAO MATEUS - CASA NOSSA SENHORA APARECIDA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0209-SOBRASA - SOCIEDADE BRASILEIRA DE AMPARO A SAUDE", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Ultrassom, Raio-X" },
+        { nome: "0251-IRMANDADE DA SANTA CASA DE MISERICORDIA DE ILHEUS", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0692-HOSPITAL SAO PAULO - CENTRO MEDICO EXTREMO SUL LTDA", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Ultrassom" },
+        { nome: "0838-INSTITUTO SETES - HOSPITAL MUNICIPAL TEIXEIRA DE FREITAS E UPA 24 HS", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Potencial para exames de imagem" },
+        { nome: "1816-ASSOCIACAO BENEFICENTE BOM SAMARITANO", tecnico: "MARCOS DA SILVA RODRIGUES", exames: "Ultrassom, Raio-X" },
+        
+        // MAURO HENRIQUE GARCIA - 18 hospitais
+        { nome: "0206-IRMANDADE DA SANTA CASA DE MUZAMBINHO", tecnico: "MAURO HENRIQUE GARCIA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0223-IRMANDADE DA SANTA CASA DE MISERICORDIA DE ALPINOPOLIS", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "0336-SANTA CASA CARIDADE GUARANESIA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "0732-HOSPITAL ITAU - FUNDACAO ITAU DE ASSISTENCIA SOCIAL", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "0742-ASSOCIACAO BENEFICENTE SAO RAFAEL - HOSPITAL SAO RAFAEL DE ROLANDIA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0884-IRMANDADE DE MISERICORDIA DO HOSPITAL DA SANTA CASA DE MONTE ALTO", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "0890-HOSPITAL PARANAGUA S/A", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "0903-SANTA CASA DE MISERICORDIA DE ANDRADAS", tecnico: "MAURO HENRIQUE GARCIA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0965-HOSPITAL E MATERNIDADE DE ITUVERAVA LTDA - EPP", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "1223-SANTA CASA DE CARIDADE DE URUGUAIANA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1435-ASSOCIACAO FILHAS SAO CAMILO / HOSP. E MATER. PADRE TEZZA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "1510-ASS FILHAS DE SAO CAMILO - HOSP MAT MADRE VANNINI", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "1620-CLINICA CEDIMAGEM - CENTRO DE DIAGNOSTICO POR IMAGEM DO SUDOESTEFB", tecnico: "MAURO HENRIQUE GARCIA", exames: "Centro de Diagnóstico por Imagem" },
+        { nome: "1743-ASSOC DE ASSIST SOCIAL DA STA CASA DE MISERIC ARAXA-UNID CASA DO CAMIN", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "1773-UNIMED PARANAGUA - COOPERTIVA DE TRABALHO MEDICO LTDA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "1792-FAM CLINICAS BARRINHA LTDA.", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom" },
+        { nome: "1915-INSTITUTO PARANAENSE DE SAUDE NOSSA SENHORA DE FATIMA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Ultrassom, Raio-X" },
+        { nome: "1960-SOCIEDADE BENEFICENTE DE CRAVINHOS SANTA CASA", tecnico: "MAURO HENRIQUE GARCIA", exames: "Tomografia, Ultrassom, Raio-X" },
+        
+        // RAFAEL SOARES ALVES - 32 hospitais
+        { nome: "0046-HOSPITAL SANTA ISABEL - ASSOCIACAO BENEFICENTE CATOLICA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0049-IRMANDADE NOSSA SENHORA DA SAUDE", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0059-CASA DE CARIDADE DE LEOPOLDINA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0073-HOSPITAL E MATERNIDADE SAO JOSE", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0104-SANTA CASA DE MISERICORDIA DE BARBACENA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0163-INSTITUTO MATERNIDADE, ASSISTENCIA A INFANCIA E POLICLINICA DE BARBACE", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0322-HOSPITAL SAO SALVADOR", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0436-HOSPITAL REGIONAL DARCY VARGAS", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0501-CASA DE SAUDE SAO JANUARIO", tecnico: "RAFAEL SOARES ALVES", exames: "Potencial para exames" },
+        { nome: "0608-HOSPITAL MEMORIAL FUAD CHIDID", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "0632-HOSPITAL DE CLINICAS SANTA CRUZ", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0731-CENTRO MEDICO MEMORIAL DEL CASTILHO", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0753-CLINICA MEDICA DR SAMUEL LTDA - GRUPO MEMORIAL", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0780-CLINICA MULHER E SAUDE LTDA - GRUPO MEMORIAL", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "0803-SMI SERVICOS MEDICOS INTEGRADOS LTDA.", tecnico: "RAFAEL SOARES ALVES", exames: "Potencial" },
+        { nome: "0866-HOSPITAL SERRANO LTDA.", tecnico: "RAFAEL SOARES ALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1030-SOCIEDADE BENEFICENTE SAO CAMILO / HOSPITAL SAO CAMILO", tecnico: "RAFAEL SOARES ALVES", exames: "Ultrassom, Raio-X" },
+        { nome: "1608-HOSPITAL DE CLINICAS SANTA CRUZ LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Ultrassom" },
+        { nome: "1652-HOSPITAL SAO JOAO - ASSOCIACAO CARIDADE SAO JOAO NEPOMUCENO", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1661-CASA DE SAUDE ASSISTENCIA MEDICA INFANTIL DE URGENCIA LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1665-CENTRO MEDICO TIJUCA", tecnico: "RAFAEL SOARES ALVES", exames: "Ultrassom" },
+        { nome: "1783-HOSPITAL DE CLÍNICAS SANTA CRUZ LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1789-C M R CENTRO DE MEDICINA E REABILITACAO", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1841-HOSPITAL DE CLINICAS DR ALOAN LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1848-HOSPITAL DE CLINICAS SANTA CRUZ", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1853-CARDIOCAMPOS PRONTO SOCORRO CARDIOLOGICO LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1859-CAV-CENTRO AMBULATORIAL VALQUEIRE LTDA.", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1866-HOSPITAL SAO VICENTE DE PAULO DE PIRANGA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "1916-HOSPITAL SAO LUCAS DE NITEROI ASSIM MEDICAL LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" },
+        { nome: "1985-INSTITUTO NACIONAL DE PESQUISA E GESTAO EM SAUDE-INSAUDE - UPA MURIAE", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom, Raio-X" },
+        { nome: "2043-HOSPITAL NURSING CARE LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Ultrassom" },
+        { nome: "2054-HOSPITAL SAO LUCAS DE NITEROI ASSIM MEDICAL LTDA", tecnico: "RAFAEL SOARES ALVES", exames: "Tomografia, Ultrassom" }
+    ];
+    
+    // Verificação de total
+    console.log("Total de hospitais cadastrados:", hospitais.length);
+    
+    // Extrair técnicos únicos com contagem
+    const tecnicosMap = new Map();
+    hospitais.forEach(h => {
+        tecnicosMap.set(h.tecnico, (tecnicosMap.get(h.tecnico) || 0) + 1);
+    });
+    const tecnicosArray = Array.from(tecnicosMap.keys()).sort();
+    
+    function renderTable(tecnicoSelecionado) {
+        let filtered = [...hospitais];
+        if (tecnicoSelecionado !== "todos") {
+            filtered = filtered.filter(h => h.tecnico === tecnicoSelecionado);
+        }
+        
+        const tbody = document.getElementById("tableBody");
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Nenhum hospital encontrado para este técnico.</td></tr>';
+            document.getElementById("totalCount").innerText = "0";
+            return;
+        }
+        
+        let html = "";
+        filtered.forEach(h => {
+            html += `<tr>
+                        <td class="cliente-nome">${h.nome}</td>
+                        <td><span class="tecnico-badge">${h.tecnico}</span></td>
+                        <td><span class="exames-badge">📷 ${h.exames}</span></td>
+                     </tr>`;
+        });
+        tbody.innerHTML = html;
+        document.getElementById("totalCount").innerText = filtered.length;
+    }
+    
+    function populateTecnicos() {
+        const select = document.getElementById("tecnicoFilter");
+        let options = '<option value="todos">📋 Todos os técnicos (135 hospitais)</option>';
+        tecnicosArray.forEach(tec => {
+            const count = tecnicosMap.get(tec);
+            options += `<option value="${tec}">👤 ${tec} (${count} hospitais)</option>`;
+        });
+        select.innerHTML = options;
+    }
+    
+    document.getElementById("applyFilterBtn").addEventListener("click", () => {
+        const selected = document.getElementById("tecnicoFilter").value;
+        const tecLabel = selected === "todos" ? "Todos" : selected;
+        document.getElementById("currentTecnicoLabel").innerText = tecLabel;
+        renderTable(selected);
+    });
+    
+    document.getElementById("printPdfBtn").addEventListener("click", () => {
+        window.print();
+    });
+    
+    populateTecnicos();
+    renderTable("todos");
+    document.getElementById("currentTecnicoLabel").innerText = "Todos";
+</script>
+</body>
+</html>
